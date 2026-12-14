@@ -83,6 +83,10 @@ If you ran `docker compose down`, start again:
 cd ~/airflow && docker compose up -d
 ```
 
+## Example DAGs
+
+Official Compose defaults load **100+ tutorial DAGs**. This bundle sets `AIRFLOW__CORE__LOAD_EXAMPLES: 'false'`. After changing it, restart workers/scheduler/dag-processor. Your own DAGs live only in `~/airflow/dags/`.
+
 ## Log retention (cron)
 
 Daily prune at **02:00** — removes files under `~/airflow/logs` older than **10 days**:
