@@ -74,7 +74,7 @@ Compose mounts the workflow repo into every Airflow container:
 | Variable | Purpose |
 |----------|---------|
 | **`WORKFLOW_DIR`** (host path in `.env`) | Source tree containing `oanda/` (default in compose: `/home/bmo/workspace/workflow`) |
-| **`PYTHONPATH`** / **`WORKFLOW_ROOT`** | `/opt/airflow/workflow` — imports like `from oanda.pricing import Pricing` |
+| **`PYTHONPATH`** / **`WORKFLOW_ROOT`** | `/opt/airflow/workflow` — imports like `from oanda import Pricing, OandaDatabase` (`oanda.lib.data`) |
 
 **Secrets for tasks** live in **`workflow/oanda/.env`** on the host (`OANDA_API_TOKEN`, `DATABASE_URL`, etc.). That file is loaded by the OANDA package; it is **not** committed to git.
 
