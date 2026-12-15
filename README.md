@@ -114,7 +114,7 @@ Set **`email` / `email_on_failure`** on the DAG (see `oanda_ohlcv_daily`). Recre
 cd ~/airflow && docker compose up -d --force-recreate
 ```
 
-DAG code sets recipient via `oanda.utils.NOTIFICATION_EMAIL`.
+DAG code sets recipient via `oanda.lib.Helper.NOTIFICATION_EMAIL`.
 
 ## Git (`~/airflow` repo)
 
