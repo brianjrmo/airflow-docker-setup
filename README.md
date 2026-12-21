@@ -97,7 +97,24 @@ docker compose up -d
 docker compose exec airflow-worker python -c "import tensorflow; from oanda.lib.airflow_tasks import trading_cycle"
 ```
 
-Rebuild after changing `requirements_ubuntu_nogpu.txt`. Default image tag: **`apache/airflow-oanda:3.4.0`** (`AIRFLOW_IMAGE_NAME` in `.env` to override).
+Rebuild after changing requirements. Default image tag: **`apache/airflow-oanda:3.4.0`** (`AIRFLOW_IMAGE_NAME` in `.env` to override).
+
+**GPU machine (Ubuntu 26.04, Python 3.12 in image — same Airflow base):**
+
+1. Host: install **NVIDIA driver** + **[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html)**; verify with `nvidia-smi`.
+2. In **`~/airflow/.env`**: `OANDA_REQUIREMENTS_FILE=requirements_ubuntu_gpu.txt`
+3. Copy **`docker-compose.gpu.yaml`** from this repo next to `docker-compose.yaml` (adds `gpus: all` on **`airflow-worker`** only).
+4. Build and run with both files:
+
+```bash
+cd ~/airflow
+docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml build --no-cache
+docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml up -d
+```
+
+5. Smoke test: `docker compose exec airflow-worker python -c "import tensorflow as tf; print(tf.config.list_physical_devices('GPU'))"`
+
+Scheduler/apiserver/dag-processor stay CPU-only; only workers need the GPU override. Training (`train_batch.py`) on the host can still use the same venv + `requirements_ubuntu_gpu.txt` outside Docker.
 
 ## Secrets (`~/airflow/.env`)
 

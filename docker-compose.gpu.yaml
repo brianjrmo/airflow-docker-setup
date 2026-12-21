@@ -1,0 +1,11 @@
+# Optional override for NVIDIA hosts (trade-bot inference on Celery workers).
+# Prerequisites: NVIDIA driver + NVIDIA Container Toolkit on the host.
+#
+#   cd ~/airflow
+#   # .env: OANDA_REQUIREMENTS_FILE=requirements_ubuntu_gpu.txt
+#   docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml build
+#   docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml up -d
+
+services:
+  airflow-worker:
+    gpus: all
