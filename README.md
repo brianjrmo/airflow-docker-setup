@@ -78,6 +78,8 @@ Compose mounts the workflow repo into every Airflow container:
 
 **Secrets for tasks** live in **`workflow/oanda/.env`** on the host (`OANDA_API_TOKEN`, `DATABASE_URL`, etc.). That file is loaded by the OANDA package; it is **not** committed to git.
 
+**Trade-bot models** (`.h5` / `.pkl`) live on the NAS tree; mount the host path into containers as **`/opt/airflow/oanda-data`** (`OANDA_ARTIFACTS_DIR` in `.env`, default `~/NAS/Private/Brian/oanda`). Compose sets **`OANDA_DATA_ROOT`** so `get_data_dir()` works inside Docker. Ensure **`/home/bmo/NAS` is mounted on the host** before starting workers.
+
 **DAG:** `oanda_ohlcv_daily` — schedule `0 0 * * 2-6` UTC (Tue–Sat midnight), tasks call `oanda.airflow_tasks.fetch_and_upsert_ohlcv`. See the [oanda README](../workflow/oanda/README.md) for API time ranges (`to` is exclusive on candle open; midnight runs use `data_interval_end` without pulling the in-progress 00:00 bar).
 
 **Postgres** for OHLCV is often on another host on the LAN (e.g. `192.168.3.33`); only **`DATABASE_URL`** in `workflow/oanda/.env` needs to point there. Task code runs on **Celery workers** in this Compose stack unless you add workers elsewhere.

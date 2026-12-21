@@ -78,12 +78,15 @@ x-airflow-common:
     AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     PYTHONPATH: /opt/airflow/workflow
     WORKFLOW_ROOT: /opt/airflow/workflow
+    OANDA_DATA_ROOT: /opt/airflow/oanda-data
+    TF_CPP_MIN_LOG_LEVEL: "2"
   volumes:
     - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
     - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
     - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
     - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
     - ${WORKFLOW_DIR:-/home/bmo/workspace/workflow}:/opt/airflow/workflow:ro
+    - ${OANDA_ARTIFACTS_DIR:-/home/bmo/NAS/Private/Brian/oanda}:/opt/airflow/oanda-data:ro
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
     &airflow-common-depends-on
