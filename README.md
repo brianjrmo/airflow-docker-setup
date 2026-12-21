@@ -56,7 +56,7 @@ AIRFLOW_PROJ_DIR=/opt/airflow ./scripts/setup-airflow.sh
 
 After first install, copy **customizations** from this repo into the live tree:
 
-- `docker-compose.yaml` — workflow volume, `PYTHONPATH`, optional SMTP / email templates (see below)
+- `docker-compose.yaml` — workflow volume, custom image build (`oanda/Dockerfile`), `PYTHONPATH`, optional SMTP / email templates (see below)
 - `config/templates/email_*.jinja2` — alert subject/body (if using failure email)
 - DAGs — e.g. `oanda_ohlcv_daily.py` → `~/airflow/dags/`
 - `.env.example` entries → `~/airflow/.env`
@@ -81,6 +81,21 @@ Compose mounts the workflow repo into every Airflow container:
 **DAG:** `oanda_ohlcv_daily` — schedule `0 0 * * 2-6` UTC (Tue–Sat midnight), tasks call `oanda.airflow_tasks.fetch_and_upsert_ohlcv`. See the [oanda README](../workflow/oanda/README.md) for API time ranges (`to` is exclusive on candle open; midnight runs use `data_interval_end` without pulling the in-progress 00:00 bar).
 
 **Postgres** for OHLCV is often on another host on the LAN (e.g. `192.168.3.33`); only **`DATABASE_URL`** in `workflow/oanda/.env` needs to point there. Task code runs on **Celery workers** in this Compose stack unless you add workers elsewhere.
+
+### Custom image (trade bot / TensorFlow)
+
+The **`trade_bot_m30`** DAG runs `oanda.lib.airflow_tasks.trading_cycle` (TensorFlow, scikit-learn, joblib, …). Mounting `WORKFLOW_DIR` supplies **code only**; Python deps must be in the container image.
+
+**`workflow/oanda/Dockerfile`** installs `requirements_ubuntu_nogpu.txt` on top of **`apache/airflow:3.4.0-python3.12`** (not the default `3.4.0` image, which ships Python 3.13 and cannot install pinned TensorFlow/NumPy). Compose **`build.context`** is **`${WORKFLOW_DIR}/oanda`**.
+
+```bash
+cd ~/airflow
+docker compose build          # first build can take several minutes
+docker compose up -d
+docker compose exec airflow-worker python -c "import tensorflow; from oanda.lib.airflow_tasks import trading_cycle"
+```
+
+Rebuild after changing `requirements_ubuntu_nogpu.txt`. Default image tag: **`apache/airflow-oanda:3.4.0`** (`AIRFLOW_IMAGE_NAME` in `.env` to override).
 
 ## Secrets (`~/airflow/.env`)
 
